@@ -141,7 +141,7 @@ python evaluate_single.py \
 ├── docs/
 │   ├── assets/           # method figure and main results screenshot
 │   └── dataset-construction.md
-├── llamarec/             # LlamaRec and slot-based model implementations
+├── llamarec/             # LlamaRec model implementations
 ├── pretrain_config/      # Beauty / TIGER-VAE example configs
 ├── quantization/
 │   ├── dataset.py        # dataset loading and export
