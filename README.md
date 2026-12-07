@@ -14,18 +14,26 @@ A conventional generative recommender represents each item as a fixed sequence o
 - **Behavior-induced co-occurrence augmentation (BCA):** leverages regularities in user behavior to enrich the training signal, strengthening associations between related interests while leaving the evaluation protocol unchanged.
 
 
-## Example Data
+## Main Results
 
-`data/Beauty_TIGER/` is a runnable Beauty/TIGER example. It contains the source artifacts needed to reproduce the workflow below:
+![Main experimental results from the SST paper for TIGER-KM, TIGER-VAE, and LETTER on Beauty, Instruments, and Yelp](docs/assets/sst_main_results.png)
+
+## Experiment Data
+
+For Beauty, Instruments, and Yelp, the fixed-SID inputs are under `data/<Dataset>_LETTER/` for LETTER, `data/<Dataset>_TIGER/` for TIGER-VAE, and `data/<Dataset>_rq_kmeans_d_reassign/` for TIGER-KM.
+
+Each directory contains four files. Replace `<Dataset>` with `Beauty`, `Instruments`, or `Yelp`.
 
 ```text
-Beauty.index.json       # item ID -> fixed-length TIGER RQVAE SID tokens
-Beauty.inter.json       # chronological user interaction sequences
-Beauty.sid2pid.json     # fixed SID -> item candidates for PID evaluation
-train_data.json         # corpus used to learn IST merge rules
+<Dataset>.index.json    # item ID -> fixed-length semantic ID (SID) tokens
+<Dataset>.inter.json    # chronological user interaction sequences
+<Dataset>.sid2pid.json  # fixed SID -> item candidates for PID evaluation
+train_data.json        # backbone-specific corpus for learning IST merge rules
 ```
 
-The example has 12,101 items and 22,363 user histories.
+The three backbones share the same interaction sequences within each dataset. The IST corpus in each directory excludes each user’s final two interactions. The LETTER configurations use the processed data and fixed SIDs from the [official LETTER project](https://github.com/HonghuiBao2000/LETTER) ([Wang et al., CIKM 2024](https://arxiv.org/abs/2405.07314)). TIGER-VAE and TIGER-KM reuse the LETTER interactions and item metadata and build their own SIDs. See [Dataset and SID construction](docs/dataset-construction.md).
+
+The commands below use Beauty / TIGER-VAE. The split and SST builders also accept the other data directories and corresponding dataset filenames. The bundled training and evaluation YAMLs cover the Beauty / TIGER-VAE example.
 
 ## Installation
 
@@ -129,18 +137,22 @@ python evaluate_single.py \
 
 ```text
 .
-├── data/Beauty_TIGER/                       # tracked Beauty/TIGER example source data
-├── docs/assets/                              # SST method figure (PNG and PDF)
-├── pretrain_config/
-│   ├── Beauty_TIGER_seq2seq_t5-rec.yaml    # fixed-SID base
-│   └── Beauty_TIGER_varlen_seq2seq_t5-rec.yaml # generated SST data
-├── util/                                     # tokenization, collation, runtime, and evaluation helpers
-├── quantization/                             # optional semantic-ID preparation utilities
+├── data/                 # fixed-SID inputs for the nine experiment combinations
+├── docs/
+│   ├── assets/           # method figure and main results screenshot
+│   └── dataset-construction.md
+├── llamarec/             # LlamaRec and slot-based model implementations
+├── pretrain_config/      # Beauty / TIGER-VAE example configs
+├── quantization/
+│   ├── dataset.py        # dataset loading and export
+│   ├── embeddings.py     # item text embeddings
+│   ├── residual_kmeans.py # TIGER-KM semantic IDs
+│   └── tiger.py           # TIGER-VAE tokenizer training and SID export
 ├── tools/
-│   ├── build_varlen_sid_index.py
 │   ├── build_seq2seq_sliding_dataset.py
+│   ├── build_varlen_sid_index.py
 │   └── build_prefix_pair_augmentation.py
+├── util/                 # tokenization, collation, runtime, and evaluation
 ├── train_single.py
 └── evaluate_single.py
 ```
-
