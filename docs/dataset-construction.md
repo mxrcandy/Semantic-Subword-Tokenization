@@ -6,13 +6,15 @@ See [Experiment Data](../README.md#experiment-data) for the fixed-SID directory 
 
 - Beauty and Instruments come from [Amazon Review Data (2018)](https://nijianmo.github.io/amazon/index.html).
 - Yelp comes from the [Yelp Open Dataset](https://www.yelp.com/dataset).
-- The LETTER configurations use processed interactions and fixed SIDs from the [official LETTER project](https://github.com/HonghuiBao2000/LETTER) ([Wang et al., CIKM 2024](https://arxiv.org/abs/2405.07314)).
+- The LETTER configurations reuse the processed interactions and fixed SIDs released by the official LETTER project for all three datasets. The LETTER paper does not specify the exact T5 checkpoint used for those SIDs. [LETTER repository](https://github.com/HonghuiBao2000/LETTER) · [LETTER paper](https://arxiv.org/abs/2405.07314)
 
 The paper uses 5-core filtering, chronological ordering within each user’s history, and a maximum history length of 20 for recommender inputs. The builders below start with the processed LETTER `<Dataset>.inter.json` and `<Dataset>.item.json`. Use a matching pair with contiguous item IDs starting at 0. An item ID also identifies its row in the embedding matrix.
 
 For all three datasets, the [seq2seq split builder](../README.md#base-fixed-sid) creates the recommender’s training, validation, and test files from the interaction sequences and SID index. It uses the second-to-last interaction for validation, the last for testing, and the earlier interactions for training.
 
 ## Item embeddings
+
+The released TIGER-VAE (RQ-VAE) and TIGER-KM (RQ-KMeans) SIDs use item embeddings from the `google/flan-t5-xl` encoder. For each of Beauty, Instruments, and Yelp, both quantizers use the same precomputed embedding matrix. The embedding pipeline encodes the item title and description with a 128-token cap per field.
 
 Run from the repository root with Python 3.10 or later and the [project dependencies](../requirements.txt). Set `dataset` to `Beauty`, `Instruments`, or `Yelp`. After creating the scratch directory, place the processed interaction and item metadata JSONs in `source_dir`.
 
@@ -25,7 +27,7 @@ export device=cuda:0
 mkdir -p "$source_dir"
 ```
 
-The TIGER-KM metadata records FLAN-T5-XL with a 128-token cap per field. The TIGER-VAE runs reused a precomputed embedding matrix from the same LETTER item catalog. If you have the original matrix, point `embedding_path` to it and skip this step.
+If you have the original embedding matrix, point `embedding_path` to it and skip this step.
 
 ```bash
 export encoder=google/flan-t5-xl
